@@ -39,7 +39,7 @@ jobs:
 
       - name: Enviar relatório de testes
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: relatorio-testes-unitarios
           path: app/build/reports/tests/
@@ -67,7 +67,7 @@ jobs:
 
       - name: Enviar relatório de testes
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: relatorio-testes-integracao
           path: app/build/reports/tests/
@@ -95,7 +95,7 @@ jobs:
 
       - name: Enviar relatório de lint
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: relatorio-lint
           path: app/build/reports/lint-results-debug.html
@@ -123,7 +123,7 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Enviar o APK
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
