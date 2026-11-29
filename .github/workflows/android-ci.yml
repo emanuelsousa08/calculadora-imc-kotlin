@@ -32,7 +32,7 @@ jobs:
           java-version: '25'
 
       - name: Configurar o Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Rodar os testes unitários
         run: ./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.domain.*"
@@ -60,7 +60,7 @@ jobs:
           java-version: '25'
 
       - name: Configurar o Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Rodar os testes de integração
         run: ./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.integration.*"
@@ -88,7 +88,7 @@ jobs:
           java-version: '25'
 
       - name: Configurar o Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Rodar o lint
         run: ./gradlew lintDebug
@@ -117,7 +117,7 @@ jobs:
           java-version: '25'
 
       - name: Configurar o Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Gerar o APK
         run: ./gradlew assembleDebug
