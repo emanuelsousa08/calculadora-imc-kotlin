@@ -10,8 +10,8 @@ ksp = "2.3.14"
 activityCompose = "1.8.0"
 kotlin = "2.4.21"
 composeBom = "2026.02.01"
-robolectric = "4.17"
-coroutinesTest = "1.10.2"
+robolectric = "4.18.1"
+coroutinesTest = "1.11.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
