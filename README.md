@@ -11,90 +11,6 @@ Este projeto é a versão em Kotlin de um aplicativo que desenvolvi originalment
 
 O projeto tem como objetivo praticar o desenvolvimento de interfaces Android declarativas e a implementação de funcionalidades básicas de uma aplicação mobile.
 
-## Funcionalidades
-
-- **Cálculo do IMC:** utiliza idade, altura e peso informados, aceitando vírgula ou ponto. A altura tem máscara: ao digitar `175`, o aplicativo exibe `1,75 m`.
-- **Classificação por faixa etária:** segue os critérios do Ministério da Saúde (SISVAN). Adultos de 20 a 59 anos usam as faixas da OMS, e idosos (60 anos ou mais) usam pontos de corte próprios.
-- **Velocímetro animado:** o arco e o número partem do zero e chegam ao resultado, com uma cor para cada faixa. Adultos têm 6 faixas e idosos têm 3.
-- **Validação de campos:** mensagens de erro, vibração e animação, com limites realistas (idade de 20 a 120 anos, altura de 0,50 a 2,75 m e peso de 2 a 500 kg).
-- **Histórico persistente:** os cálculos ficam salvos em um banco SQLite (Room) e continuam disponíveis depois de fechar o aplicativo.
-- **Detalhes e exclusão:** ao tocar em um item do histórico, são exibidos idade, peso, altura, classificação e data, com a opção de excluir o registro.
-- **Menu flutuante:** navegação inferior entre Início, Histórico e Informações.
-- **Tela de informações:** orientações sobre o uso do IMC, recomendação de procurar um profissional de saúde, versão do aplicativo e link para o repositório.
-- **Tela de abertura:** exibe o ícone e o nome do aplicativo enquanto ele inicia.
-- **Feedback visual:** destaque do campo ativo, indicador de carregamento ao calcular e animações de transição entre as telas.
-- **Compartilhamento:** permite compartilhar o resultado por meio dos aplicativos disponíveis no dispositivo.
-
-## Tecnologias utilizadas
-
-| Tecnologia | Finalidade |
-| --- | --- |
-| Kotlin | Linguagem de programação |
-| Jetpack Compose | Construção da interface |
-| Material 3 | Componentes visuais |
-| ViewModel e Lifecycle | Estado das telas |
-| Coroutines e Flow | Operações assíncronas e dados reativos |
-| Room (SQLite) | Persistência do histórico |
-| KSP | Geração de código do Room |
-| JUnit e Robolectric | Testes unitários e de integração |
-| GitHub Actions | Integração contínua |
-| Gradle | Automação de build e gerenciamento de dependências |
-
-## Arquitetura
-
-O projeto segue a arquitetura recomendada para Android, com o padrão **MVVM** dividido em três camadas:
-
-```text
-ui (Compose + ViewModel)  →  data (Repository + Room/SQLite)  →  domain (regras de negócio)
-```
-
-- **`domain`:** Kotlin puro, sem dependência de Android. Contém o cálculo, as regras de classificação do IMC, as máscaras de entrada e os modelos.
-- **`data`:** o repositório do histórico e o banco SQLite com Room. As telas não acessam o banco diretamente.
-- **`ui`:** telas em Jetpack Compose e ViewModels que mantêm o estado e reagem às ações do usuário.
-
-As dependências são criadas manualmente na classe `CalculadoraApplication`, sem biblioteca de injeção.
-
-## Fórmula do IMC
-
-O cálculo é realizado utilizando a seguinte fórmula:
-
-<p align="center">
-  <img
-    src="docs/images/formula-imc.svg"
-    alt="IMC igual ao peso em quilogramas dividido pela altura em metros ao quadrado"
-    width="220"
-  />
-</p>
-
-Onde:
-- **Peso:** informado em quilogramas (kg).
-- **Altura:** informada em metros (m).
-
-### Classificação do IMC
-
-O aplicativo segue os critérios do Ministério da Saúde para o Sistema de Vigilância Alimentar e Nutricional (SISVAN), que adota a classificação da Organização Mundial da Saúde (OMS) para adultos. As faixas são as mesmas para homens e mulheres.
-
-**Adultos (20 a 59 anos):**
-
-| IMC | Classificação |
-| --- | --- |
-| Abaixo de 18,5 | Abaixo do peso |
-| De 18,5 a menos de 25,0 | Peso normal |
-| De 25,0 a menos de 30,0 | Sobrepeso |
-| De 30,0 a menos de 35,0 | Obesidade grau I |
-| De 35,0 a menos de 40,0 | Obesidade grau II |
-| 40,0 ou mais | Obesidade grau III |
-
-**Idosos (60 anos ou mais):**
-
-| IMC | Classificação |
-| --- | --- |
-| Até 22,0 | Abaixo do peso |
-| Acima de 22,0 e abaixo de 27,0 | Peso normal (adequado) |
-| 27,0 ou mais | Sobrepeso |
-
-Menores de 20 anos (adolescentes) e gestantes possuem critérios próprios, que dependem de idade, sexo ou semana de gestação. Por isso, o aplicativo não calcula o IMC para menores de 20 anos e orienta a procurar um profissional de saúde.
-
 ## Pré-requisitos
 
 Para executar o projeto, é necessário:
@@ -166,30 +82,6 @@ app/build/outputs/apk/debug/app-debug.apk
 
 Para instalar o APK manualmente, copie o arquivo para o celular (cabo, Google Drive, e-mail etc.), abra-o pelo gerenciador de arquivos e permita a instalação de fontes desconhecidas quando o sistema pedir.
 
-## Testes
-
-O projeto possui dois tipos de teste, ambos executados na JVM, sem emulador:
-
-- **Unitários** (`domain`): cálculo, classificação de adultos e idosos, máscaras de entrada e limites dos valores digitados.
-- **De integração** (`integration`): banco SQLite em memória com Room, repositório e ViewModels trabalhando juntos, usando o Robolectric.
-
-```bash
-# todos os testes
-./gradlew testDebugUnitTest
-
-# apenas os unitários
-./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.domain.*"
-
-# apenas os de integração
-./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.integration.*"
-```
-
-No Windows, use `gradlew.bat` no lugar de `./gradlew` no PowerShell. O relatório fica em `app/build/reports/tests/`.
-
-### Integração contínua
-
-A cada push na `main` e a cada pull request, o GitHub Actions executa, em jobs separados, os testes unitários, os testes de integração e o lint. O APK de depuração só é gerado se os três passarem.
-
 ## Estrutura do projeto
 
 ```text
@@ -224,6 +116,76 @@ calculadora-imc-kotlin/
 └── gradlew.bat
 ```
 
+## Funcionalidades
+
+- **Cálculo do IMC:** utiliza idade, altura e peso informados, aceitando vírgula ou ponto. A altura tem máscara: ao digitar `175`, o aplicativo exibe `1,75 m`.
+- **Classificação por faixa etária:** segue os critérios do Ministério da Saúde (SISVAN). Adultos de 20 a 59 anos usam as faixas da OMS, e idosos (60 anos ou mais) usam pontos de corte próprios.
+- **Velocímetro animado:** o arco e o número partem do zero e chegam ao resultado, com uma cor para cada faixa. Adultos têm 6 faixas e idosos têm 3.
+- **Validação de campos:** mensagens de erro, vibração e animação, com limites realistas (idade de 20 a 120 anos, altura de 0,50 a 2,75 m e peso de 2 a 500 kg).
+- **Histórico persistente:** os cálculos ficam salvos em um banco SQLite (Room) e continuam disponíveis depois de fechar o aplicativo.
+- **Detalhes e exclusão:** ao tocar em um item do histórico, são exibidos idade, peso, altura, classificação e data, com a opção de excluir o registro.
+- **Menu flutuante:** navegação inferior entre Início, Histórico e Informações.
+- **Tela de informações:** orientações sobre o uso do IMC, recomendação de procurar um profissional de saúde, versão do aplicativo e link para o repositório.
+- **Tela de abertura:** exibe o ícone e o nome do aplicativo enquanto ele inicia.
+- **Feedback visual:** destaque do campo ativo, indicador de carregamento ao calcular e animações de transição entre as telas.
+- **Compartilhamento:** permite compartilhar o resultado por meio dos aplicativos disponíveis no dispositivo.
+
+## Tecnologias utilizadas
+
+| Tecnologia | Finalidade |
+| --- | --- |
+| Kotlin | Linguagem de programação |
+| Jetpack Compose | Construção da interface |
+| Material 3 | Componentes visuais |
+| ViewModel e Lifecycle | Estado das telas |
+| Coroutines e Flow | Operações assíncronas e dados reativos |
+| Room (SQLite) | Persistência do histórico |
+| KSP | Geração de código do Room |
+| JUnit e Robolectric | Testes unitários e de integração |
+| GitHub Actions | Integração contínua |
+| Dependabot | Verificação e atualização das dependências |
+| Gradle | Automação de build e gerenciamento de dependências |
+
+## Arquitetura
+
+O projeto segue a arquitetura recomendada para Android, com o padrão **MVVM** dividido em três camadas:
+
+```text
+ui (Compose + ViewModel)  →  data (Repository + Room/SQLite)  →  domain (regras de negócio)
+```
+
+- **`domain`:** Kotlin puro, sem dependência de Android. Contém o cálculo, as regras de classificação do IMC, as máscaras de entrada e os modelos.
+- **`data`:** o repositório do histórico e o banco SQLite com Room. As telas não acessam o banco diretamente.
+- **`ui`:** telas em Jetpack Compose e ViewModels que mantêm o estado e reagem às ações do usuário.
+
+As dependências são criadas manualmente na classe `CalculadoraApplication`, sem biblioteca de injeção.
+
+## Testes
+
+O projeto possui dois tipos de teste, ambos executados na JVM, sem emulador:
+
+- **Unitários** (`domain`): cálculo, classificação de adultos e idosos, máscaras de entrada e limites dos valores digitados.
+- **De integração** (`integration`): banco SQLite em memória com Room, repositório e ViewModels trabalhando juntos, usando o Robolectric.
+
+```bash
+# todos os testes
+./gradlew testDebugUnitTest
+
+# apenas os unitários
+./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.domain.*"
+
+# apenas os de integração
+./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.integration.*"
+```
+
+No Windows, use `gradlew.bat` no lugar de `./gradlew` no PowerShell. O relatório fica em `app/build/reports/tests/`.
+
+### Integração contínua
+
+A cada push na `main` e a cada pull request, o GitHub Actions executa, em jobs separados, os testes unitários, os testes de integração e o lint. O APK de depuração só é gerado se os três passarem.
+
+O **Dependabot** verifica toda semana as dependências do Gradle e as versões das actions do workflow, abrindo pull requests que passam pelo mesmo CI antes de serem aceitos.
+
 ## Capturas de tela
 
 As imagens abaixo demonstram algumas das principais funcionalidades e etapas de utilização do aplicativo.
@@ -240,6 +202,47 @@ As imagens abaixo demonstram algumas das principais funcionalidades e etapas de 
     <td align="center"><img src="docs/images/informacoes.jpg" width="200" alt="Tela de informações"><br><sub>Informações</sub></td>
   </tr>
 </table>
+
+## Fórmula do IMC
+
+O cálculo é realizado utilizando a seguinte fórmula:
+
+<p align="center">
+  <img
+    src="docs/images/formula-imc.svg"
+    alt="IMC igual ao peso em quilogramas dividido pela altura em metros ao quadrado"
+    width="220"
+  />
+</p>
+
+Onde:
+- **Peso:** informado em quilogramas (kg).
+- **Altura:** informada em metros (m).
+
+### Classificação do IMC
+
+O aplicativo segue os critérios do Ministério da Saúde para o Sistema de Vigilância Alimentar e Nutricional (SISVAN), que adota a classificação da Organização Mundial da Saúde (OMS) para adultos. As faixas são as mesmas para homens e mulheres.
+
+**Adultos (20 a 59 anos):**
+
+| IMC | Classificação |
+| --- | --- |
+| Abaixo de 18,5 | Abaixo do peso |
+| De 18,5 a menos de 25,0 | Peso normal |
+| De 25,0 a menos de 30,0 | Sobrepeso |
+| De 30,0 a menos de 35,0 | Obesidade grau I |
+| De 35,0 a menos de 40,0 | Obesidade grau II |
+| 40,0 ou mais | Obesidade grau III |
+
+**Idosos (60 anos ou mais):**
+
+| IMC | Classificação |
+| --- | --- |
+| Até 22,0 | Abaixo do peso |
+| Acima de 22,0 e abaixo de 27,0 | Peso normal (adequado) |
+| 27,0 ou mais | Sobrepeso |
+
+Menores de 20 anos (adolescentes) e gestantes possuem critérios próprios, que dependem de idade, sexo ou semana de gestação. Por isso, o aplicativo não calcula o IMC para menores de 20 anos e orienta a procurar um profissional de saúde.
 
 ## Observações
 
