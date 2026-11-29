@@ -1,0 +1,50 @@
+# Verifica toda segunda-feira as dependências do Gradle e as actions do workflow.
+# Cada atualização vira um pull request, que passa pelo CI antes de ser aceito.
+version: 2
+
+updates:
+  # Bibliotecas e plugins do Gradle (inclui gradle/libs.versions.toml)
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      androidx:
+        patterns:
+          - "androidx.*"
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+      testes:
+        patterns:
+          - "org.robolectric*"
+          - "junit*"
+          - "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+
+  # Versões das actions usadas em .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci(deps)"
+    ignore:
+      # A v6 do setup-gradle usa um componente de cache proprietário, com termos de uso
+      # próprios da Gradle. Segue na v5 (código aberto), que já roda no Node 24.
+      - dependency-name: "gradle/actions/setup-gradle"
+        update-types: ["version-update:semver-major"]
