@@ -13,13 +13,17 @@ O projeto tem como objetivo praticar o desenvolvimento de interfaces Android dec
 
 ## Funcionalidades
 
-- **Cálculo do IMC:** utiliza os valores de peso e altura informados pelo usuário.
-- **Classificação do resultado:** apresenta a classificação correspondente ao IMC calculado, considerando as faixas de referência para adultos.
-- **Validação de campos:** verifica o preenchimento dos dados necessários para o cálculo.
-- **Histórico de resultados:** mantém os resultados calculados durante a utilização do aplicativo.
+- **Cálculo do IMC:** utiliza idade, altura e peso informados, aceitando vírgula ou ponto. A altura tem máscara: ao digitar `175`, o aplicativo exibe `1,75 m`.
+- **Classificação por faixa etária:** segue os critérios do Ministério da Saúde (SISVAN). Adultos de 20 a 59 anos usam as faixas da OMS, e idosos (60 anos ou mais) usam pontos de corte próprios.
+- **Velocímetro animado:** o arco e o número partem do zero e chegam ao resultado, com uma cor para cada faixa. Adultos têm 6 faixas e idosos têm 3.
+- **Validação de campos:** mensagens de erro, vibração e animação, com limites realistas (idade de 20 a 120 anos, altura de 0,50 a 2,75 m e peso de 2 a 500 kg).
+- **Histórico persistente:** os cálculos ficam salvos em um banco SQLite (Room) e continuam disponíveis depois de fechar o aplicativo.
+- **Detalhes e exclusão:** ao tocar em um item do histórico, são exibidos idade, peso, altura, classificação e data, com a opção de excluir o registro.
+- **Menu flutuante:** navegação inferior entre Início, Histórico e Informações.
+- **Tela de informações:** orientações sobre o uso do IMC, recomendação de procurar um profissional de saúde, versão do aplicativo e link para o repositório.
+- **Tela de abertura:** exibe o ícone e o nome do aplicativo enquanto ele inicia.
+- **Feedback visual:** destaque do campo ativo, indicador de carregamento ao calcular e animações de transição entre as telas.
 - **Compartilhamento:** permite compartilhar o resultado por meio dos aplicativos disponíveis no dispositivo.
-- **Link para o repositório:** botão que abre a página do projeto no GitHub.
-
 
 ## Tecnologias utilizadas
 
@@ -28,11 +32,27 @@ O projeto tem como objetivo praticar o desenvolvimento de interfaces Android dec
 | Kotlin | Linguagem de programação |
 | Jetpack Compose | Construção da interface |
 | Material 3 | Componentes visuais |
-| Android SDK | Plataforma de desenvolvimento |
+| ViewModel e Lifecycle | Estado das telas |
+| Coroutines e Flow | Operações assíncronas e dados reativos |
+| Room (SQLite) | Persistência do histórico |
+| KSP | Geração de código do Room |
+| JUnit e Robolectric | Testes unitários e de integração |
+| GitHub Actions | Integração contínua |
 | Gradle | Automação de build e gerenciamento de dependências |
 
+## Arquitetura
 
+O projeto segue a arquitetura recomendada para Android, com o padrão **MVVM** dividido em três camadas:
 
+```text
+ui (Compose + ViewModel)  →  data (Repository + Room/SQLite)  →  domain (regras de negócio)
+```
+
+- **`domain`:** Kotlin puro, sem dependência de Android. Contém o cálculo, as regras de classificação do IMC, as máscaras de entrada e os modelos.
+- **`data`:** o repositório do histórico e o banco SQLite com Room. As telas não acessam o banco diretamente.
+- **`ui`:** telas em Jetpack Compose e ViewModels que mantêm o estado e reagem às ações do usuário.
+
+As dependências são criadas manualmente na classe `CalculadoraApplication`, sem biblioteca de injeção.
 
 ## Fórmula do IMC
 
@@ -50,10 +70,11 @@ Onde:
 - **Peso:** informado em quilogramas (kg).
 - **Altura:** informada em metros (m).
 
-
 ### Classificação do IMC
 
-As faixas utilizadas pelo aplicativo são referências para adultos:
+O aplicativo segue os critérios do Ministério da Saúde para o Sistema de Vigilância Alimentar e Nutricional (SISVAN), que adota a classificação da Organização Mundial da Saúde (OMS) para adultos. As faixas são as mesmas para homens e mulheres.
+
+**Adultos (20 a 59 anos):**
 
 | IMC | Classificação |
 | --- | --- |
@@ -64,12 +85,22 @@ As faixas utilizadas pelo aplicativo são referências para adultos:
 | De 35,0 a menos de 40,0 | Obesidade grau II |
 | 40,0 ou mais | Obesidade grau III |
 
+**Idosos (60 anos ou mais):**
+
+| IMC | Classificação |
+| --- | --- |
+| Até 22,0 | Abaixo do peso |
+| Acima de 22,0 e abaixo de 27,0 | Peso normal (adequado) |
+| 27,0 ou mais | Sobrepeso |
+
+Menores de 20 anos (adolescentes) e gestantes possuem critérios próprios, que dependem de idade, sexo ou semana de gestação. Por isso, o aplicativo não calcula o IMC para menores de 20 anos e orienta a procurar um profissional de saúde.
+
 ## Pré-requisitos
 
 Para executar o projeto, é necessário:
 
 - Android Studio.
-- JDK compatível com a versão do Android Gradle Plugin utilizada.
+- JDK 25 (o Android Studio já inclui um JDK compatível).
 - Android SDK com API 37.
 - Emulador Android ou dispositivo físico com Android 7.0 (API 24) ou superior.
 
@@ -95,12 +126,11 @@ Para executar o projeto, é necessário:
 
 6. Execute o aplicativo pela opção **Run** do Android Studio.
 
-
 ### Executando em um dispositivo físico
 
 Se você não for usar o emulador do Android Studio, pode rodar o aplicativo direto no seu celular (Android 7.0 / API 24 ou superior). Para isso, é preciso ativar a depuração USB:
 
-1. **Ative as opções do desenvolvedor:** em **Configurações → Sobre o telefone**, toque 7 vezes em **Número da versão** (em alguns aparelhos o nome varia, como "Versão do MIUI" em celulares Xiaomi).
+1. **Ative as opções do desenvolvedor:** em **Configurações → Sobre o telefone**, toque 7 vezes em **Número da versão**. O nome pode variar conforme o fabricante.
 2. **Ative a depuração USB:** em **Configurações → Sistema → Opções do desenvolvedor**, ligue a opção **Depuração USB**. O caminho exato pode mudar conforme o fabricante.
 3. **Conecte o celular ao computador** com um cabo USB que transmita dados, em modo **Transferência de arquivos**.
 4. **Autorize o computador:** aceite o aviso "Permitir depuração USB?" que aparece na tela do celular.
@@ -111,7 +141,6 @@ Para conferir se o aparelho foi reconhecido, use o comando abaixo (o `adb` fica 
 ```bash
 adb devices
 ```
-
 
 ### Gerar APK de depuração
 
@@ -139,24 +168,53 @@ Para instalar o APK manualmente, copie o arquivo para o celular (cabo, Google Dr
 
 ## Testes
 
-Para executar os testes unitários da classificação do IMC:
+O projeto possui dois tipos de teste, ambos executados na JVM, sem emulador:
+
+- **Unitários** (`domain`): cálculo, classificação de adultos e idosos, máscaras de entrada e limites dos valores digitados.
+- **De integração** (`integration`): banco SQLite em memória com Room, repositório e ViewModels trabalhando juntos, usando o Robolectric.
 
 ```bash
-./gradlew test
+# todos os testes
+./gradlew testDebugUnitTest
+
+# apenas os unitários
+./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.domain.*"
+
+# apenas os de integração
+./gradlew testDebugUnitTest --tests "com.example.calculadoraimc.integration.*"
 ```
+
+No Windows, use `gradlew.bat` no lugar de `./gradlew` no PowerShell. O relatório fica em `app/build/reports/tests/`.
+
+### Integração contínua
+
+A cada push na `main` e a cada pull request, o GitHub Actions executa, em jobs separados, os testes unitários, os testes de integração e o lint. O APK de depuração só é gerado se os três passarem.
 
 ## Estrutura do projeto
 
 ```text
 calculadora-imc-kotlin/
+├── .github/
+│   └── workflows/
+│       └── android-ci.yml
 ├── app/
+│   └── src/
+│       ├── main/java/com/example/calculadoraimc/
+│       │   ├── data/          # repositório e banco SQLite (Room)
+│       │   ├── domain/        # cálculo, classificação e máscaras do IMC
+│       │   ├── ui/            # telas, ViewModels e componentes
+│       │   ├── CalculadoraApplication.kt
+│       │   └── MainActivity.kt
+│       └── test/              # testes unitários e de integração
 ├── docs/
 │   └── images/
 │       ├── formula-imc.svg
 │       ├── tela-inicial.jpg
-│       ├── campos-obrigatorios.jpg
 │       ├── preenchimento-campos.jpg
-│       └── resultados-e-historico.jpg
+│       ├── resultado.jpg
+│       ├── historico.jpg
+│       ├── detalhes.jpg
+│       └── informacoes.jpg
 ├── gradle/
 ├── LICENSE
 ├── README.md
@@ -170,16 +228,30 @@ calculadora-imc-kotlin/
 
 As imagens abaixo demonstram algumas das principais funcionalidades e etapas de utilização do aplicativo.
 
-<p align="center">
-  <img src="docs/images/tela-inicial.jpg" width="150" alt="Tela inicial">
-  <img src="docs/images/campos-obrigatorios.jpg" width="150" alt="Campos obrigatórios">
-  <img src="docs/images/preenchimento-campos.jpg" width="150" alt="Preenchimento dos campos">
-  <img src="docs/images/resultados-e-historico.jpg" width="150" alt="Resultados e histórico">
-</p>
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/tela-inicial.jpg" width="200" alt="Tela inicial"><br><sub>Tela inicial</sub></td>
+    <td align="center"><img src="docs/images/preenchimento-campos.jpg" width="200" alt="Preenchimento dos campos com máscaras"><br><sub>Preenchimento com máscaras</sub></td>
+    <td align="center"><img src="docs/images/resultado.jpg" width="200" alt="Resultado com velocímetro"><br><sub>Resultado</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/historico.jpg" width="200" alt="Histórico de cálculos"><br><sub>Histórico</sub></td>
+    <td align="center"><img src="docs/images/detalhes.jpg" width="200" alt="Detalhes de um cálculo"><br><sub>Detalhes do cálculo</sub></td>
+    <td align="center"><img src="docs/images/informacoes.jpg" width="200" alt="Tela de informações"><br><sub>Informações</sub></td>
+  </tr>
+</table>
 
 ## Observações
 
-O IMC é um indicador de referência e não substitui uma avaliação individual realizada por um profissional de saúde. As classificações apresentadas são destinadas à interpretação geral de adultos.
+O IMC é um indicador de referência e não substitui uma avaliação individual realizada por um profissional de saúde. Ele não diferencia massa muscular de gordura e não mostra a distribuição da gordura corporal.
+
+As classificações são destinadas a pessoas com 20 anos ou mais. Para adolescentes e gestantes, procure acompanhamento profissional.
+
+### Fontes
+
+- Ministério da Saúde, SISVAN, notas técnicas (DATASUS): <http://tabnet.datasus.gov.br/cgi/SISVAN/CNV/notas_sisvan.html>
+- Ministério da Saúde, [Orientações para a coleta e análise de dados antropométricos em serviços de saúde](https://bvsms.saude.gov.br/bvs/publicacoes/orientacoes_coleta_analise_dados_antropometricos.pdf)
+- Organização Mundial da Saúde, [Nutrition Landscape Information System](https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women)
 
 ## Licença
 
