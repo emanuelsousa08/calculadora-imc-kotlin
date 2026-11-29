@@ -46,5 +46,5 @@ updates:
     ignore:
       # A v6 do setup-gradle usa um componente de cache proprietário, com termos de uso
       # próprios da Gradle. Segue na v5 (código aberto), que já roda no Node 24.
-      - dependency-name: "gradle/actions/setup-gradle"
+      - dependency-name: "gradle/actions"
         update-types: ["version-update:semver-major"]
